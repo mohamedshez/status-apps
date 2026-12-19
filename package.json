@@ -1,0 +1,12 @@
+{
+  "name": "status-apps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Status page for the apps behind shez.app",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node src/run.mjs",
+    "test": "node --test"
+  }
+}

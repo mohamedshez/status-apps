@@ -1,0 +1,40 @@
+[
+  {
+    "group": "Apps",
+    "services": [
+      { "id": "citewise", "name": "Citewise", "about": "Research answers with sources", "url": "https://citewise.shez.app/" },
+      { "id": "designmint", "name": "DesignMint", "about": "Editable designs from a description", "url": "https://designmint.shez.app/" },
+      { "id": "fluentalk", "name": "Fluentalk", "about": "Spoken language practice", "url": "https://fluentalk.shez.app/" },
+      { "id": "foresight", "name": "Foresight", "about": "Private finance coach", "url": "https://foresight.shez.app/" },
+      { "id": "hearthside", "name": "Hearthside", "about": "Smart home and room design", "url": "https://hearthside.shez.app/" },
+      { "id": "innerlog", "name": "InnerLog", "about": "Private mood journal", "url": "https://innerlog.shez.app/" },
+      { "id": "kerbside", "name": "Kerbside", "about": "Neighbourhood marketplace", "url": "https://kerbside.shez.app/" },
+      { "id": "kinkeep", "name": "KinKeep", "about": "Caring for ageing parents", "url": "https://kinkeep.shez.app/" },
+      { "id": "pocketplot", "name": "PocketPlot", "about": "Short dramas with plot choices", "url": "https://pocketplot.shez.app/" },
+      { "id": "roomloom", "name": "Roomloom", "about": "3D room planner", "url": "https://roomloom.shez.app/" }
+    ]
+  },
+  {
+    "group": "Portfolio and open source",
+    "services": [
+      { "id": "portfolio", "name": "shez.app", "about": "Portfolio", "url": "https://www.shez.app/", "source": "https://github.com/mohamedshez/me" },
+      { "id": "worldosview", "name": "WorldOSView", "about": "Open data on a live map", "url": "https://osint.shez.app/", "source": "https://github.com/mohamedshez/worldosview" },
+      { "id": "worldview", "name": "WorldView", "about": "Live 3D globe", "url": "https://worldviewos.shez.app/", "source": "https://github.com/mohamedshez/worldview-ui" },
+      { "id": "rtfmt", "name": "RTFMT", "about": "UK flood monitoring", "url": "https://rtfmt.shez.app/", "source": "https://github.com/mohamedshez/rtfmt" },
+      { "id": "todo", "name": "Todo", "about": "Task list", "url": "https://todo.shez.app/", "source": "https://github.com/mohamedshez/todo-app-nextjs" },
+      { "id": "cso", "name": "Chrono-Syndicate", "about": "Game story and concept art", "url": "https://cso.shez.app/" }
+    ]
+  },
+  {
+    "group": "KASH",
+    "services": [
+      { "id": "kash-www", "name": "KASH Marketplace", "about": "Latvian marketplace", "url": "https://www.kash.lv/" },
+      { "id": "kash-admin", "name": "KASH Backoffice", "about": "Marketplace admin", "url": "https://admin.kash.lv/" },
+      { "id": "kash-support", "name": "KASH Support", "about": "Customer support", "url": "https://support.kash.lv/" },
+      { "id": "kash-health", "name": "KASH Health", "about": "Health over 30", "url": "https://health.kash.lv/" },
+      { "id": "kash-donate", "name": "KASH Donate", "about": "Donations", "url": "https://donate.kash.lv/" },
+      { "id": "kash-cms", "name": "KASH CMS", "about": "Content management", "url": "https://cms.kash.lv/", "feed": { "url": "https://status.kash.lv/api/status", "id": "cms" } },
+      { "id": "kash-status", "name": "KASH Status", "about": "KASH status page", "url": "https://status.kash.lv/" }
+    ]
+  }
+]

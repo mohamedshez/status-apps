@@ -1,0 +1,60 @@
+name: Status
+
+on:
+  schedule:
+    - cron: "4-59/10 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time, so two runs never overwrite each other's history.
+concurrency:
+  group: status
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write # the daily history copy
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: github.event_name != 'schedule'
+        run: npm test
+      - uses: actions/cache/restore@v6
+        with:
+          path: .state
+          key: history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: history-
+      - run: npm run check
+      - uses: actions/cache/save@v6
+        with:
+          path: .state
+          key: history-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          retention-days: 1
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      # Once a day the history is also kept in Git, in case the cache is lost. The commit also keeps
+      # GitHub from pausing the schedule, which it does after 60 days without activity.
+      - name: Keep a daily copy of the history
+        run: |
+          git diff --quiet data && test -z "$(git ls-files --others data)" && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          git commit -m "Save the daily history"
+          git push || echo "main moved; the next run tries again"
