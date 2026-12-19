@@ -33,7 +33,7 @@ async function fromFeed({ url, id }) {
     const res = await fetch(url, { headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     const found = (await res.json()).services.find((s) => s.id === id);
     const state = { operational: "up", degraded: "slow", partial: "down", major: "down" }[found?.status];
-    return { state: state ?? "none", code: null, ms: null, ...(found?.checkedAt && { at: found.checkedAt }) };
+    return { state: state ?? "none", code: null, ms: null };
   } catch {
     return { state: "none", code: null, ms: null };
   }

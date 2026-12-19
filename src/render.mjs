@@ -11,6 +11,8 @@ const when = (iso) => {
   const text = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London", timeZoneName: "short" }).format(new Date(iso));
   return `<time datetime="${iso}">${text}</time>`;
 };
+/** 711 becomes "0.7s". */
+export const seconds = (ms) => `${Math.max(0.1, ms / 1000).toFixed(1)}s`;
 const host = (url) => new URL(url).host;
 const stateOf = (state, id) => state.services[id]?.last?.state ?? "none";
 
@@ -46,13 +48,13 @@ function bars(service, entry, days) {
 function row(service, state, days) {
   const entry = state.services[service.id];
   const kind = stateOf(state, service.id);
-  const ms = entry?.last?.ms;
+  const ms = kind === "down" ? null : entry?.last?.ms;
   const source = service.source ? ` <a class="source" href="${escape(service.source)}" aria-label="${escape(service.name)} source code">source</a>` : "";
   return `<tr role="row" class="is-${kind}" data-state="${kind}">
 <th role="rowheader" scope="row"><span class="name">${escape(service.name)}</span><span class="about">${escape(service.about)}</span></th>
 <td role="cell" class="address"><a href="${escape(service.url)}">${escape(host(service.url))}</a>${source}</td>
 <td role="cell" class="state"><span class="pill ${kind}">${LABEL[kind]}</span></td>
-<td role="cell" class="number response">${kind === "down" || ms == null ? "–" : `${ms} ms`}</td>
+<td role="cell" class="number response"${ms == null ? "" : ` data-ms="${ms}"`}>${ms == null ? "–" : seconds(ms)}</td>
 <td role="cell" class="history">${bars(service, entry, days)}</td>
 <td role="cell" class="number uptime">${percent(uptime(entry?.days, days))}</td>
 </tr>`;
@@ -90,7 +92,7 @@ export function render(groups, state, now) {
   const days = lastDays(BARS, now);
   const { title, notes, up, total } = headline(groups, state);
   const times = Object.values(state.services).map((s) => s.last).filter((l) => l && l.state !== "down" && l.state !== "guarded" && l.ms != null).map((l) => l.ms).sort((a, b) => a - b);
-  const median = times.length ? `${times[Math.floor(times.length / 2)]} ms` : "–";
+  const median = times.length ? seconds(times[Math.floor(times.length / 2)]) : "–";
   const all = {};
   for (const { days: own } of Object.values(state.services)) for (const [key, d] of Object.entries(own)) {
     const sum = (all[key] ??= { up: 0, slow: 0, down: 0 });
@@ -106,7 +108,7 @@ ${g.services.map((s) => row(s, state, days)).join("\n")}</tbody>`).join("\n");
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Status | shez.app</title>
-<meta name="description" content="Live status of the apps behind shez.app.">
+<meta name="description" content="Daily status of the apps behind shez.app.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="theme.js"></script>
@@ -122,7 +124,7 @@ ${g.services.map((s) => row(s, state, days)).join("\n")}</tbody>`).join("\n");
 <div class="location"><div class="container"><span><a href="https://www.shez.app/">shez.app</a> / status</span><span class="edition">SERVICE OVERVIEW</span></div></div>
 <main id="main" data-updated="${state.updatedAt}">
 <section class="hero"><div class="container hero-inner">
-<div><p class="eyebrow">Live status</p><h1>${title}</h1>${notes.map((n) => `<p class="note">${n}</p>`).join("")}<p class="stale" id="stale" hidden>These results are old: the scheduled check has not run recently.</p></div>
+<div><p class="eyebrow">Daily status</p><h1>${title}</h1>${notes.map((n) => `<p class="note">${n}</p>`).join("")}<p class="stale" id="stale" hidden>These results are old: the scheduled check has not run recently.</p></div>
 <dl class="plate">
 <div><dt>Up</dt><dd>${up} of ${total}</dd></div>
 <div><dt>Uptime, ${BARS} days</dt><dd>${percent(uptime(all, days))}</dd></div>
@@ -139,7 +141,7 @@ ${body}
 </section>
 <section class="container section" aria-labelledby="outages"><div class="section-head"><h2 id="outages">Recent outages</h2></div>${outages(groups, state, now)}</section>
 </main>
-<footer class="site-footer"><div class="container"><p>Checked about every 10 minutes. “Not checkable” means the site’s bot protection answers instead of the app.</p><nav aria-label="Footer"><a href="status.json">JSON</a><a href="https://github.com/mohamedshez/status-apps">Source</a><a href="https://status.kash.lv/">KASH status</a></nav></div></footer>
+<footer class="site-footer"><div class="container"><p>Checked once a day. “Not checkable” means the site’s bot protection answers instead of the app.</p><nav aria-label="Footer"><a href="status.json">JSON</a><a href="https://github.com/mohamedshez/status-apps">Source</a><a href="https://status.kash.lv/">KASH status</a></nav></div></footer>
 </body>
 </html>
 `;

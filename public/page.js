@@ -13,7 +13,7 @@ const COLUMNS = {
   name: { first: 1, value: (row) => text(row, ".name") },
   address: { first: 1, value: (row) => text(row, ".address a") },
   state: { first: 1, value: (row) => SEVERITY.indexOf(row.dataset.state) },
-  response: { first: -1, value: (row) => number(row, ".response") },
+  response: { first: -1, value: (row) => { const { ms } = row.querySelector(".response").dataset; return ms ? Number(ms) : null; } },
   uptime: { first: 1, value: (row) => number(row, ".uptime") },
 };
 let sort = null;
@@ -62,7 +62,7 @@ function setUpTable() {
   apply();
 }
 
-const STALE_MINUTES = 90;
+const STALE_MINUTES = 36 * 60;
 function showAge() {
   const updated = document.getElementById("main").dataset.updated;
   const minutes = Math.max(0, Math.round((Date.now() - Date.parse(updated)) / 60000));
@@ -92,5 +92,5 @@ async function refresh() {
 setUpTable();
 showAge();
 setInterval(showAge, 30000);
-setInterval(refresh, 180000);
+setInterval(refresh, 3600000);
 document.addEventListener("visibilitychange", refresh);

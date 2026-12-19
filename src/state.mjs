@@ -12,16 +12,21 @@ export function newest(...copies) {
   return copies.filter(Boolean).sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""))[0] ?? emptyState();
 }
 
-/** Adds one run of results. Returns a new state; the one passed in is left alone. */
-export function record(previous, results, now) {
+/** Services without a result from today. Each is checked once a day, however often the page is rebuilt. */
+export function due(services, state, now) {
+  return services.filter((s) => state.services[s.id]?.last?.at.slice(0, 10) !== dayKey(now));
+}
+
+/** Adds one run of results. `ids` are all listed services, including those not checked in this run. Returns a new state; the one passed in is left alone. */
+export function record(previous, results, now, ids = Object.keys(results)) {
   const state = structuredClone(previous);
   const today = dayKey(now);
   const at = now.toISOString();
   const keep = new Set(lastDays(KEEP_DAYS, now));
-  state.updatedAt = at;
+  if (Object.keys(results).length) state.updatedAt = at;
   for (const [id, result] of Object.entries(results)) {
     const entry = (state.services[id] ??= { days: {} });
-    entry.last = { at, ...result };
+    entry.last = { ...result, at };
     if (["up", "slow", "down"].includes(result.state)) {
       const day = (entry.days[today] ??= { up: 0, slow: 0, down: 0 });
       day[result.state]++;
@@ -32,8 +37,8 @@ export function record(previous, results, now) {
     for (const day of Object.keys(entry.days)) if (!keep.has(day)) delete entry.days[day];
   }
   // A service taken off the list leaves no outage open for ever.
-  for (const id of Object.keys(state.services)) if (!(id in results)) delete state.services[id];
-  state.outages = state.outages.filter((o) => o.id in results && (!o.end || keep.has(o.end.slice(0, 10))));
+  for (const id of Object.keys(state.services)) if (!ids.includes(id)) delete state.services[id];
+  state.outages = state.outages.filter((o) => ids.includes(o.id) && (!o.end || keep.has(o.end.slice(0, 10))));
   return state;
 }
 

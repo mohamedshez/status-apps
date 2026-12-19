@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { checkService, classify } from "../src/check.mjs";
-import { emptyState, newest, record, uptime } from "../src/state.mjs";
-import { duration, render, summary } from "../src/render.mjs";
+import { due, emptyState, newest, record, uptime } from "../src/state.mjs";
+import { duration, render, seconds, summary } from "../src/render.mjs";
 
 const groups = JSON.parse(await readFile(new URL("../services.json", import.meta.url), "utf8"));
 const services = groups.flatMap((g) => g.services);
@@ -70,7 +70,7 @@ test("a refused connection is down", async () => {
 
 test("a feed is read without touching the service", async () => {
   const result = await checkService({ url: `${base}/never`, feed: { url: `${base}/feed`, id: "cms" } });
-  assert.deepEqual([result.state, result.at], ["down", "2026-01-01T08:00:00Z"]);
+  assert.equal(result.state, "down");
   assert.equal(hits["/never"], undefined);
   assert.equal((await checkService({ url: base, feed: { url: `${base}/feed`, id: "gone" } })).state, "none");
 });
@@ -99,6 +99,22 @@ test("history older than 90 days and removed services are dropped", () => {
   s = record(s, { a: up }, at("2026-06-01T10:00:00Z"));
   assert.deepEqual(Object.keys(s.services.a.days), ["2026-06-01"]);
   assert.deepEqual(s.outages, []);
+});
+
+test("each service is checked once a day and a rebuild keeps its result", () => {
+  const list = [{ id: "a" }, { id: "b" }];
+  const first = record(emptyState(), { a: up }, at("2026-01-01T15:07:00Z"));
+  assert.deepEqual(due(list, first, at("2026-01-01T23:00:00Z")), [{ id: "b" }]);
+  assert.deepEqual(due(list, first, at("2026-01-02T00:01:00Z")), list);
+  assert.deepEqual(record(first, {}, at("2026-01-01T23:00:00Z"), ["a", "b"]), first);
+});
+
+test("response times are shown in seconds", () => {
+  assert.deepEqual([711, 1121, 1295, 20].map(seconds), ["0.7s", "1.1s", "1.3s", "0.1s"]);
+  const now = at("2026-01-01T10:00:00Z");
+  const html = render(groups, record(emptyState(), Object.fromEntries(services.map((s) => [s.id, { ...up, ms: 711 }])), now), now);
+  assert.match(html, /data-ms="711">0\.7s</);
+  assert.doesNotMatch(html, /\d ms/);
 });
 
 test("the newest copy of the history wins", () => {

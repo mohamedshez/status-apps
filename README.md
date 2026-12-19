@@ -1,6 +1,6 @@
 # status-apps
 
-**[status.shez.app](https://status.shez.app)** answers one question: is everything I run online right now?
+**[status.shez.app](https://status.shez.app)** answers one question: was everything I run online today?
 
 [![Status check](https://github.com/mohamedshez/status-apps/actions/workflows/status.yml/badge.svg)](https://github.com/mohamedshez/status-apps/actions/workflows/status.yml)
 ![Node 22+](https://img.shields.io/badge/node-22%2B-216043)
@@ -13,7 +13,7 @@
 ## One run, start to finish
 
 ```text
- every ~10 min        services.json          .state + data/           dist/
+ once a day           services.json          .state + data/           dist/
 ┌──────────────┐    ┌────────────────┐    ┌──────────────────┐    ┌──────────────┐
 │ GitHub       │ ─▶ │ ask each site  │ ─▶ │ add to 90 days   │ ─▶ │ one HTML page│
 │ Actions      │    │ for its page   │    │ of history       │    │ GitHub Pages │
@@ -21,6 +21,8 @@
 ```
 
 There is no server, database, account or key behind it. The history is a small JSON file, kept in the Actions cache and copied into Git once a day.
+
+Each site is checked once a day, at about 15:07 UTC, to keep hosting costs down. Pushing a change rebuilds the page from saved results and only checks services that have none from today. To check everything again, start the workflow by hand under **Actions → Status → Run workflow**.
 
 ## Reading the table
 
@@ -32,7 +34,7 @@ There is no server, database, account or key behind it. The history is a small J
 | **Not checkable** | Bot protection answered instead of the app, so its real state is unknown. It does not count towards uptime. |
 | **No data** | Nothing has been recorded. |
 
-Uptime is the share of checks that got an answer, so it is as precise as the gap between checks. GitHub can start scheduled runs late when it is busy. If the results are more than 90 minutes old, the page says so.
+Uptime is the share of checks that got an answer, so with one check a day, short outages can be missed and outage lengths are rounded to about a day. GitHub can start scheduled runs late when it is busy. If the results are more than 36 hours old, the page says so.
 
 Click a column heading to sort the list, click again to reverse it, and a third time to go back to the groups.
 
