@@ -31,7 +31,7 @@
       { "id": "kash-www", "name": "KASH Marketplace", "about": "Latvian marketplace", "url": "https://www.kash.lv/" },
       { "id": "kash-admin", "name": "KASH Backoffice", "about": "Marketplace admin", "url": "https://admin.kash.lv/" },
       { "id": "kash-support", "name": "KASH Support", "about": "Customer support", "url": "https://support.kash.lv/" },
-      { "id": "kash-health", "name": "KASH Health", "about": "Health over 30", "url": "https://health.kash.lv/" },
+      { "id": "kash-health", "name": "KASH Health", "about": "Health over 30", "url": "https://health.kash.lv/", "check": "https://health.kash.lv/api/health" },
       { "id": "kash-donate", "name": "KASH Donate", "about": "Donations", "url": "https://donate.kash.lv/" },
       { "id": "kash-cms", "name": "KASH CMS", "about": "Content management", "url": "https://cms.kash.lv/", "feed": { "url": "https://status.kash.lv/api/status", "id": "cms" } },
       { "id": "kash-status", "name": "KASH Status", "about": "KASH status page", "url": "https://status.kash.lv/" }

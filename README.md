@@ -48,6 +48,7 @@ Edit [`services.json`](services.json) and push to `main`:
 
 - `source` adds a link to a public repository.
 - `feed` reads the state from another status page instead of requesting the site. The KASH CMS uses it because each visit would wake a paid container.
+- `check` requests this address instead of `url`, which stays the link on the page. KASH Health uses its public health address because its pages answer automated visitors with a bot challenge.
 
 This repository is public, so list only addresses that are already public.
 

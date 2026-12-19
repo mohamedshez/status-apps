@@ -42,14 +42,16 @@ async function fromFeed({ url, id }) {
 /** Down only after three failed requests; slow only when two in a row are slow. */
 export async function checkService(service, { retryWait = RETRY_WAIT_MS } = {}) {
   if (service.feed) return fromFeed(service.feed);
-  let result = await request(service.url);
+  // `check` is an address the app keeps open to monitors when the pages sit behind a bot challenge.
+  const url = service.check ?? service.url;
+  let result = await request(url);
   if (result.state === "slow") {
-    const again = await request(service.url);
+    const again = await request(url);
     if (again.state !== "down") result = again;
   }
   for (let i = 0; i < 2 && result.state === "down"; i++) {
     await wait(retryWait);
-    result = await request(service.url);
+    result = await request(url);
   }
   return result;
 }

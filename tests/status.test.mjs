@@ -18,6 +18,7 @@ before(async () => {
   server = createServer((req, res) => {
     const n = (hits[req.url] = (hits[req.url] ?? 0) + 1);
     if (req.url === "/flaky") res.statusCode = n === 1 ? 500 : 200;
+    if (req.url === "/unhealthy") res.statusCode = 503;
     if (req.url === "/broken") res.statusCode = 500;
     if (req.url === "/login") { res.statusCode = 307; res.setHeader("location", "/broken"); }
     if (req.url === "/challenge") { res.statusCode = 429; res.setHeader("x-vercel-mitigated", "challenge"); }
@@ -52,6 +53,14 @@ test("a sign-in redirect is up and is not followed", async () => {
 
 test("a bot challenge is never reported as up", async () => {
   assert.equal((await check("/challenge")).state, "guarded");
+});
+
+test("a health address is requested instead of a challenged page", async () => {
+  const seen = hits["/challenge"];
+  const service = (path) => ({ url: `${base}/challenge`, check: base + path });
+  assert.equal((await checkService(service("/healthy"), { retryWait: 1 })).state, "up");
+  assert.equal((await checkService(service("/unhealthy"), { retryWait: 1 })).state, "down");
+  assert.equal(hits["/challenge"], seen);
 });
 
 test("a refused connection is down", async () => {
