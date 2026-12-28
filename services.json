@@ -18,6 +18,7 @@
     "group": "Portfolio and open source",
     "services": [
       { "id": "portfolio", "name": "shez.app", "about": "Portfolio", "url": "https://www.shez.app/", "source": "https://github.com/mohamedshez/me" },
+      { "id": "deskmood", "name": "Deskmood", "about": "One look for your whole desktop", "url": "https://deskmood.shez.app/", "source": "https://github.com/mohamedshez/deskmood" },
       { "id": "worldosview", "name": "WorldOSView", "about": "Open data on a live map", "url": "https://osint.shez.app/", "source": "https://github.com/mohamedshez/worldosview" },
       { "id": "worldview", "name": "WorldView", "about": "Live 3D globe", "url": "https://worldviewos.shez.app/", "source": "https://github.com/mohamedshez/worldview-ui" },
       { "id": "rtfmt", "name": "RTFMT", "about": "UK flood monitoring", "url": "https://rtfmt.shez.app/", "source": "https://github.com/mohamedshez/rtfmt" },
